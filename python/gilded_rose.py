@@ -5,6 +5,7 @@ BACKSTAGE_PASS = "Backstage passes to a TAFKAL80ETC concert"
 SULFURAS = "Sulfuras, Hand of Ragnaros"
 MAX_QUALITY = 50
 
+
 class GildedRose(object):
 
     def __init__(self, items):
@@ -15,33 +16,45 @@ class GildedRose(object):
             self._update_item(item)
 
     def _update_item(self, item):
-        if item.name != AGED_BRIE and item.name != BACKSTAGE_PASS:
-            if item.quality > 0:
-                if item.name != SULFURAS:
-                    item.quality = item.quality - 1
+        if item.name == SULFURAS:
+            return
+        if item.name == AGED_BRIE:
+            self._update_aged_brie(item)
+        elif item.name == BACKSTAGE_PASS:
+            self._update_backstage_pass(item)
         else:
-            if item.quality < MAX_QUALITY:
-                item.quality = item.quality + 1
-                if item.name == BACKSTAGE_PASS:
-                    if item.sell_in < 11:
-                        if item.quality < MAX_QUALITY:
-                            item.quality = item.quality + 1
-                    if item.sell_in < 6:
-                        if item.quality < MAX_QUALITY:
-                            item.quality = item.quality + 1
-        if item.name != SULFURAS:
-            item.sell_in = item.sell_in - 1
+            self._update_normal_item(item)
+
+    def _update_aged_brie(self, item):
+        self._increase_quality(item)
+        item.sell_in = item.sell_in - 1
         if item.sell_in < 0:
-            if item.name != AGED_BRIE:
-                if item.name != BACKSTAGE_PASS:
-                    if item.quality > 0:
-                        if item.name != SULFURAS:
-                            item.quality = item.quality - 1
-                else:
-                    item.quality = item.quality - item.quality
-            else:
-                if item.quality < MAX_QUALITY:
-                    item.quality = item.quality + 1
+            self._increase_quality(item)
+
+    def _update_backstage_pass(self, item):
+        self._increase_quality(item)
+        if item.sell_in < 11:
+            self._increase_quality(item)
+        if item.sell_in < 6:
+            self._increase_quality(item)
+        item.sell_in = item.sell_in - 1
+        if item.sell_in < 0:
+            item.quality = 0
+
+    def _update_normal_item(self, item):
+        self._decrease_quality(item)
+        item.sell_in = item.sell_in - 1
+        if item.sell_in < 0:
+            self._decrease_quality(item)
+
+    def _increase_quality(self, item):
+        if item.quality < MAX_QUALITY:
+            item.quality = item.quality + 1
+
+    def _decrease_quality(self, item):
+        if item.quality > 0:
+            item.quality = item.quality - 1
+
 
 class Item:
     def __init__(self, name, sell_in, quality):
